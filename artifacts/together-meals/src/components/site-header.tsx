@@ -59,7 +59,10 @@ export function SiteHeader({
     : DEMO_NAV_ITEMS;
 
   return (
-    <header className="max-w-6xl mx-auto px-5 sm:px-8 pt-6 flex flex-wrap items-start justify-between gap-4">
+    <header
+      className="max-w-6xl mx-auto px-5 sm:px-8 pt-6 flex flex-wrap items-start justify-between gap-4"
+      data-app-version={`v${APP_VERSION} · #${UPDATE_COUNT}`}
+    >
       <div className="flex items-start gap-3">
         <div className="inline-flex flex-col">
           <Link
@@ -73,12 +76,6 @@ export function SiteHeader({
             $8 feeds one person, one meal
           </span>
         </div>
-        <span
-          className="mt-0.5 shrink-0 whitespace-nowrap rounded-full border border-border bg-card/85 px-2.5 py-0.5 font-mono text-[11px] font-medium text-muted-foreground"
-          data-testid="badge-version"
-        >
-          v{APP_VERSION} · #{UPDATE_COUNT}
-        </span>
       </div>
 
       {renderDemoNav && (
