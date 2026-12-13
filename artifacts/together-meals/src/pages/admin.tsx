@@ -27,7 +27,7 @@ export default function AdminPage() {
 
   return (
     <div className="min-h-[100dvh] lamp">
-      <SiteHeader />
+      <SiteHeader hideNav />
 
       <main className="max-w-5xl mx-auto px-5 sm:px-8 pt-12 pb-20 space-y-10">
         <div className="space-y-3 max-w-2xl">
