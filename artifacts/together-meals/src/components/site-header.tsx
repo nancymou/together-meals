@@ -70,7 +70,7 @@ export function SiteHeader({
             className="font-serif text-xl hover:opacity-80 transition leading-tight"
             data-testid="link-brand"
           >
-            <span className="italic">Together,</span> meals for Caregiver
+            <span className="italic">Together,</span> Meals for Caregiver
           </Link>
           <span className="text-right text-[11px] uppercase tracking-[0.14em] text-muted-foreground mt-1">
             $8 feeds one person, one meal
