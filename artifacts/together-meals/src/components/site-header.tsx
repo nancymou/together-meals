@@ -24,9 +24,39 @@ const NAV_ITEMS = [
   },
 ];
 
-export function SiteHeader({ hideNav = false }: { hideNav?: boolean }) {
+const DEMO_NAV_ITEMS = [
+  { href: "/", label: "Donor", id: "demo-donor", matchPrefixes: ["/"] },
+  { href: "/admin", label: "Admin", id: "demo-admin", matchPrefixes: ["/admin"] },
+  {
+    href: "/donor-phone",
+    label: "Donor preview screen",
+    id: "demo-donor-phone",
+    matchPrefixes: ["/donor-phone"],
+  },
+  {
+    href: "/caregiver",
+    label: "Caregiver preview screen",
+    id: "demo-caregiver",
+    matchPrefixes: ["/caregiver"],
+  },
+];
+
+export function SiteHeader({
+  hideNav = false,
+  showDemoNav = false,
+  omitAdminInDemoNav = false,
+}: {
+  hideNav?: boolean;
+  showDemoNav?: boolean;
+  omitAdminInDemoNav?: boolean;
+}) {
   const [location] = useLocation();
-  const showNav = !hideNav && location !== "/";
+  const isDonorPage = location === "/";
+  const renderDemoNav = showDemoNav || (!hideNav && isDonorPage);
+  const showNav = !hideNav && !renderDemoNav;
+  const demoItems = omitAdminInDemoNav
+    ? DEMO_NAV_ITEMS.filter((item) => item.href !== "/admin")
+    : DEMO_NAV_ITEMS;
 
   return (
     <header className="max-w-6xl mx-auto px-5 sm:px-8 pt-6 flex flex-wrap items-start justify-between gap-4">
@@ -50,6 +80,41 @@ export function SiteHeader({ hideNav = false }: { hideNav?: boolean }) {
           v{APP_VERSION} · #{UPDATE_COUNT}
         </span>
       </div>
+
+      {renderDemoNav && (
+        <div className="flex flex-col items-end gap-1">
+          <span className="text-[10px] font-semibold uppercase tracking-[0.16em] text-muted-foreground pr-2">
+            Demo purpose
+          </span>
+          <nav
+            aria-label="Demo screens"
+            className="flex flex-wrap items-center gap-1 rounded-full bg-card/85 border border-card-border p-1 shadow-xs"
+          >
+            {demoItems.map((item) => {
+              const active = item.matchPrefixes.some((prefix) =>
+                prefix === "/"
+                  ? location === "/"
+                  : location === prefix || location.startsWith(`${prefix}/`),
+              );
+              return (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  data-testid={`nav-${item.id}`}
+                  className={cn(
+                    "rounded-full px-3.5 py-1.5 text-sm font-medium transition",
+                    active
+                      ? "bg-secondary text-secondary-foreground shadow-xs"
+                      : "text-muted-foreground hover:text-foreground hover:bg-secondary/8",
+                  )}
+                >
+                  {item.label}
+                </Link>
+              );
+            })}
+          </nav>
+        </div>
+      )}
 
       {showNav && (
         <nav

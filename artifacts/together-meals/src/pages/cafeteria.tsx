@@ -230,7 +230,7 @@ export default function CafeteriaPage() {
 
   return (
     <div className="min-h-[100dvh] lamp">
-      <SiteHeader hideNav />
+      <SiteHeader showDemoNav omitAdminInDemoNav />
       <AdminSubnav active="cafeteria" />
 
       <main className="max-w-6xl mx-auto px-5 sm:px-8 pt-10 pb-20 grid lg:grid-cols-[1fr_1.05fr] gap-12 lg:gap-16 items-start">
