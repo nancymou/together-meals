@@ -506,21 +506,21 @@ export default function NursePage() {
               data-testid="card-pool-count"
             >
               <div className="flex items-start justify-between gap-4">
-                <div>
+                <div aria-live="polite">
                   <p className="text-xs uppercase tracking-[0.2em] text-secondary-foreground/70">
                     Hospital pool available
                   </p>
                   {pool.isLoading ? (
                     <Skeleton className="h-14 w-28 mt-2 bg-white/15" />
                   ) : (
-                    <div className="flex items-baseline gap-3 mt-1">
+                    <div className="flex flex-wrap items-baseline gap-3 mt-1">
                       <span
                         className="font-serif text-6xl text-accent leading-none"
                         data-testid="text-pool-count"
                       >
                         {available}
                       </span>
-                      <span className="text-secondary-foreground/80 text-base">
+                      <span className="text-secondary-foreground/90 text-xl sm:text-2xl font-medium">
                         {available === 1
                           ? "meal voucher available"
                           : "meal vouchers available"}

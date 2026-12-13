@@ -259,14 +259,14 @@ export default function CafeteriaPage() {
                 {redemptionsQuery.isLoading ? (
                   <Skeleton className="h-14 w-24 mt-2 bg-white/15" />
                 ) : (
-                  <div className="flex items-baseline gap-3 mt-1">
+                  <div className="flex flex-wrap items-baseline gap-3 mt-1">
                     <span
                       className="font-serif text-6xl text-accent leading-none"
                       data-testid="text-redeemed-today"
                     >
                       {totalRedeemed}
                     </span>
-                    <span className="text-secondary-foreground/80 text-base">
+                    <span className="text-secondary-foreground/90 text-xl sm:text-2xl font-medium">
                       {totalRedeemed === 1
                         ? "meal voucher redeemed"
                         : "meal vouchers redeemed"}

@@ -63,17 +63,24 @@ export default function AdminPage() {
             className="group rounded-[28px] bg-card border-2 border-card-border hover:border-primary p-7 sm:p-8 shadow-[0_24px_60px_-36px_hsl(340_35%_16%/.35)] transition flex flex-col justify-between gap-8"
           >
             <div className="space-y-5">
-              <div className="flex items-center justify-between gap-3">
-                <div className="h-12 w-12 rounded-2xl bg-primary/12 text-primary grid place-items-center">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <div className="h-12 w-12 rounded-2xl bg-primary/12 text-primary grid place-items-center shrink-0">
                   <HeartHandshake className="h-6 w-6" />
                 </div>
                 {pool.isLoading ? (
-                  <Skeleton className="h-7 w-28 rounded-full" />
+                  <Skeleton className="h-11 w-56 rounded-full" />
                 ) : (
-                  <span className="rounded-full bg-secondary text-secondary-foreground px-3.5 py-1 text-xs font-semibold">
-                    {availablePool}{" "}
-                    {availablePool === 1 ? "meal voucher" : "meal vouchers"}{" "}
-                    available
+                  <span
+                    aria-live="polite"
+                    className="inline-flex items-baseline gap-1.5 rounded-full bg-secondary text-secondary-foreground px-3.5 py-1.5 text-sm sm:text-base font-semibold leading-snug shadow-xs"
+                  >
+                    <span className="font-serif text-xl sm:text-2xl font-bold text-accent tabular-nums leading-none">
+                      {availablePool}
+                    </span>
+                    <span>
+                      {availablePool === 1 ? "meal voucher" : "meal vouchers"}{" "}
+                      available
+                    </span>
                   </span>
                 )}
               </div>
@@ -82,7 +89,7 @@ export default function AdminPage() {
                 <h2 className="font-serif text-3xl tracking-tight group-hover:text-primary transition">
                   Nurse screen
                 </h2>
-                <p className="text-muted-foreground text-sm leading-relaxed">
+                <p className="text-muted-foreground text-base leading-relaxed">
                   Sign in with the nurse station PIN to issue warm meals from
                   the hospital pool for caregivers in the ICU, NICU, or facing
                   the night alone.
@@ -90,7 +97,7 @@ export default function AdminPage() {
               </div>
             </div>
 
-            <div className="inline-flex items-center gap-2 text-sm font-semibold text-primary">
+            <div className="inline-flex items-center gap-2 text-base font-semibold text-primary">
               Open Nurse screen
               <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
             </div>
@@ -102,20 +109,25 @@ export default function AdminPage() {
             className="group rounded-[28px] bg-card border-2 border-card-border hover:border-primary p-7 sm:p-8 shadow-[0_24px_60px_-36px_hsl(340_35%_16%/.35)] transition flex flex-col justify-between gap-8"
           >
             <div className="space-y-5">
-              <div className="flex items-center justify-between gap-3">
-                <div className="h-12 w-12 rounded-2xl bg-accent/55 text-accent-foreground grid place-items-center">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <div className="h-12 w-12 rounded-2xl bg-accent/55 text-accent-foreground grid place-items-center shrink-0">
                   <Utensils className="h-6 w-6" />
                 </div>
                 {redemptions.isLoading ? (
-                  <Skeleton className="h-7 w-28 rounded-full" />
+                  <Skeleton className="h-11 w-56 rounded-full" />
                 ) : (
                   <span
-                    className="rounded-full bg-muted text-foreground px-3.5 py-1 text-xs font-semibold"
+                    aria-live="polite"
+                    className="inline-flex items-baseline gap-1.5 rounded-full bg-secondary/10 border border-secondary/25 text-secondary px-3.5 py-1.5 text-sm sm:text-base font-semibold leading-snug"
                     data-testid="badge-admin-cafeteria-redeemed"
                   >
-                    {totalRedeemed}{" "}
-                    {totalRedeemed === 1 ? "meal voucher" : "meal vouchers"}{" "}
-                    redeemed
+                    <span className="font-serif text-xl sm:text-2xl font-bold tabular-nums leading-none">
+                      {totalRedeemed}
+                    </span>
+                    <span>
+                      {totalRedeemed === 1 ? "meal voucher" : "meal vouchers"}{" "}
+                      redeemed
+                    </span>
                   </span>
                 )}
               </div>
@@ -124,14 +136,14 @@ export default function AdminPage() {
                 <h2 className="font-serif text-3xl tracking-tight group-hover:text-primary transition">
                   Cafeteria screen
                 </h2>
-                <p className="text-muted-foreground text-sm leading-relaxed">
+                <p className="text-muted-foreground text-base leading-relaxed">
                   Enter a caregiver's FTN-XXXXX meal code at the register,
                   verify remaining meals, and mark it redeemed in one tap.
                 </p>
               </div>
             </div>
 
-            <div className="inline-flex items-center gap-2 text-sm font-semibold text-primary">
+            <div className="inline-flex items-center gap-2 text-base font-semibold text-primary">
               Open Cafeteria screen
               <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
             </div>
