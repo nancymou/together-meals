@@ -1,2 +1,2 @@
-export const APP_VERSION = "6.9";
-export const UPDATE_COUNT = 59;
+export const APP_VERSION = "7.1";
+export const UPDATE_COUNT = 61;

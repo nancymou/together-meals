@@ -119,7 +119,9 @@ function PinLoginCard({ onUnlocked }: { onUnlocked: (pin: string) => void }) {
         <div>
           <h2 className="font-serif text-2xl leading-tight">Nurse station PIN</h2>
           <p className="text-sm text-muted-foreground">
-            Enter the hospital staff PIN to issue pool meals.
+            Enter the hospital staff PIN#{" "}
+            <span className="font-mono font-semibold text-foreground">2468</span>{" "}
+            for demo purpose
           </p>
         </div>
       </div>
@@ -223,11 +225,6 @@ function PinLoginCard({ onUnlocked }: { onUnlocked: (pin: string) => void }) {
           </>
         )}
       </button>
-
-      <p className="text-center text-xs text-muted-foreground">
-        Demo hospital staff PIN:{" "}
-        <span className="font-mono font-semibold text-foreground">2468</span>
-      </p>
     </form>
   );
 }
