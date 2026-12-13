@@ -28,7 +28,7 @@ import {
 import type { VoucherLedgerItem } from "@workspace/api-client-react";
 import { SiteHeader } from "@/components/site-header";
 import { Skeleton } from "@/components/ui/skeleton";
-import { cn } from "@/lib/utils";
+import { cn, formatNurseReason } from "@/lib/utils";
 
 type FilterKey = "all" | "caregiver" | "hospital_pool" | "nurse_issued" | "redeemed";
 
@@ -359,7 +359,7 @@ export default function CodesPage() {
                                 <p className="text-xs text-muted-foreground">
                                   Reason:{" "}
                                   <span className="font-semibold text-foreground">
-                                    {item.nurseReason}
+                                    {formatNurseReason(item.nurseReason)}
                                   </span>
                                   {item.nurseIssuedAt
                                     ? ` · ${formatDistanceToNow(new Date(item.nurseIssuedAt), { addSuffix: true })}`

@@ -32,7 +32,7 @@ import type {
 import { AdminSubnav } from "@/components/admin-subnav";
 import { SiteHeader } from "@/components/site-header";
 import { Skeleton } from "@/components/ui/skeleton";
-import { cn } from "@/lib/utils";
+import { cn, formatNurseReason } from "@/lib/utils";
 
 const RECIPIENT_LABELS: Record<CafeteriaVoucherLookup["recipientType"], string> = {
   caregiver: "Caregiver gift",
@@ -458,7 +458,7 @@ export default function CafeteriaPage() {
                     <span className="text-xs font-medium text-muted-foreground">
                       {RECIPIENT_LABELS[activeVoucher.recipientType]}
                       {activeVoucher.nurseReason
-                        ? ` · ${activeVoucher.nurseReason}`
+                        ? ` · ${formatNurseReason(activeVoucher.nurseReason)}`
                         : ""}
                     </span>
                   </div>

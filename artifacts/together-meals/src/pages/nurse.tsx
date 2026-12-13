@@ -31,7 +31,7 @@ import {
 import type { NurseDistribution, NurseMealReason } from "@workspace/api-client-react";
 import { SiteHeader } from "@/components/site-header";
 import { Skeleton } from "@/components/ui/skeleton";
-import { cn } from "@/lib/utils";
+import { cn, formatNurseReason } from "@/lib/utils";
 
 const SESSION_KEY = "together_nurse_pin";
 
@@ -43,8 +43,8 @@ const REASONS: {
 }[] = [
   {
     value: "Homeless",
-    label: "Homeless",
-    subtitle: "Unaccompanied or housing-insecure caregiver",
+    label: "Housing-insecure",
+    subtitle: "Caregiver facing housing insecurity or without support",
     Icon: Home,
   },
   {
@@ -286,7 +286,7 @@ function IssuedMealTicket({
             )}
             data-testid="text-issued-reason"
           >
-            {distribution.reason}
+            {formatNurseReason(distribution.reason)}
           </span>
           <span className="text-xs text-muted-foreground">
             1 meal ·{" "}
@@ -392,7 +392,7 @@ function RecentDistributions() {
                 reasonBadgeStyle(item.reason),
               )}
             >
-              {item.reason}
+              {formatNurseReason(item.reason)}
             </span>
             <div>
               <p className="text-sm font-medium">
@@ -669,7 +669,7 @@ export default function NursePage() {
                   {giveMeal.isPending ? "Generating code…" : "Give meal"}
                 </span>
                 <span className="rounded-full bg-white/15 px-3 py-0.5 text-sm font-medium">
-                  {reason}
+                  {formatNurseReason(reason)}
                 </span>
               </button>
             </div>
