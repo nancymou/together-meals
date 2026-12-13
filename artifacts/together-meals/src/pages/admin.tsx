@@ -11,17 +11,27 @@ import { Skeleton } from "@/components/ui/skeleton";
 
 export default function AdminPage() {
   const pool = useGetNursePool({
-    query: { queryKey: getGetNursePoolQueryKey() },
+    query: {
+      queryKey: getGetNursePoolQueryKey(),
+      refetchInterval: 4000,
+      refetchOnMount: "always",
+      refetchOnWindowFocus: true,
+    },
   });
   const redemptions = useListCafeteriaRedemptions({
-    query: { queryKey: getListCafeteriaRedemptionsQueryKey() },
+    query: {
+      queryKey: getListCafeteriaRedemptionsQueryKey(),
+      refetchInterval: 4000,
+      refetchOnMount: "always",
+      refetchOnWindowFocus: true,
+    },
   });
 
-  const startOfToday = new Date();
-  startOfToday.setHours(0, 0, 0, 0);
-  const redeemedToday = (redemptions.data ?? []).filter(
-    (r) => new Date(r.redeemedAt) >= startOfToday,
-  ).length;
+  const allRedemptions = redemptions.data ?? [];
+  const totalRedeemed = allRedemptions.reduce(
+    (sum, r) => sum + r.mealsRedeemed,
+    0,
+  );
 
   const availablePool = pool.data?.availableMeals ?? 0;
 
@@ -61,8 +71,9 @@ export default function AdminPage() {
                   <Skeleton className="h-7 w-28 rounded-full" />
                 ) : (
                   <span className="rounded-full bg-secondary text-secondary-foreground px-3.5 py-1 text-xs font-semibold">
-                    {availablePool} {availablePool === 1 ? "meal" : "meals"} in
-                    pool
+                    {availablePool}{" "}
+                    {availablePool === 1 ? "meal voucher" : "meal vouchers"}{" "}
+                    available
                   </span>
                 )}
               </div>
@@ -98,8 +109,13 @@ export default function AdminPage() {
                 {redemptions.isLoading ? (
                   <Skeleton className="h-7 w-28 rounded-full" />
                 ) : (
-                  <span className="rounded-full bg-muted text-foreground px-3.5 py-1 text-xs font-semibold">
-                    {redeemedToday} redeemed today
+                  <span
+                    className="rounded-full bg-muted text-foreground px-3.5 py-1 text-xs font-semibold"
+                    data-testid="badge-admin-cafeteria-redeemed"
+                  >
+                    {totalRedeemed}{" "}
+                    {totalRedeemed === 1 ? "meal voucher" : "meal vouchers"}{" "}
+                    redeemed
                   </span>
                 )}
               </div>

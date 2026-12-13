@@ -71,8 +71,7 @@ router.get("/cafeteria/redemptions", async (_req, res): Promise<void> => {
   const rows = await db
     .select()
     .from(cafeteriaRedemptionsTable)
-    .orderBy(desc(cafeteriaRedemptionsTable.redeemedAt))
-    .limit(25);
+    .orderBy(desc(cafeteriaRedemptionsTable.redeemedAt));
 
   res.json(ListCafeteriaRedemptionsResponse.parse(rows));
 });

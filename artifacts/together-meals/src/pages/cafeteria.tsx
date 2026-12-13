@@ -148,7 +148,12 @@ export default function CafeteriaPage() {
   const [redeemErr, setRedeemErr] = useState<string | null>(null);
 
   const redemptionsQuery = useListCafeteriaRedemptions({
-    query: { queryKey: getListCafeteriaRedemptionsQueryKey() },
+    query: {
+      queryKey: getListCafeteriaRedemptionsQueryKey(),
+      refetchInterval: 4000,
+      refetchOnMount: "always",
+      refetchOnWindowFocus: true,
+    },
   });
 
   const validationQuery = useValidateCafeteriaCode(lookupCode, {
@@ -209,12 +214,11 @@ export default function CafeteriaPage() {
     setRedeemErr(null);
   };
 
-  const startOfToday = new Date();
-  startOfToday.setHours(0, 0, 0, 0);
   const allRedemptions = redemptionsQuery.data ?? [];
-  const redeemedToday = allRedemptions.filter(
-    (r) => new Date(r.redeemedAt) >= startOfToday,
-  ).length;
+  const totalRedeemed = allRedemptions.reduce(
+    (sum, r) => sum + r.mealsRedeemed,
+    0,
+  );
 
   const lookupErrorMsg =
     (validationQuery.error as { data?: { error?: string } } | null)?.data
@@ -226,7 +230,7 @@ export default function CafeteriaPage() {
 
   return (
     <div className="min-h-[100dvh] lamp">
-      <SiteHeader />
+      <SiteHeader hideNav />
       <AdminSubnav active="cafeteria" />
 
       <main className="max-w-6xl mx-auto px-5 sm:px-8 pt-10 pb-20 grid lg:grid-cols-[1fr_1.05fr] gap-12 lg:gap-16 items-start">
@@ -250,7 +254,7 @@ export default function CafeteriaPage() {
             <div className="flex items-start justify-between gap-4">
               <div>
                 <p className="text-xs uppercase tracking-[0.2em] text-secondary-foreground/70">
-                  Meals redeemed today
+                  Total meal vouchers redeemed
                 </p>
                 {redemptionsQuery.isLoading ? (
                   <Skeleton className="h-14 w-24 mt-2 bg-white/15" />
@@ -260,10 +264,12 @@ export default function CafeteriaPage() {
                       className="font-serif text-6xl text-accent leading-none"
                       data-testid="text-redeemed-today"
                     >
-                      {redeemedToday}
+                      {totalRedeemed}
                     </span>
                     <span className="text-secondary-foreground/80 text-base">
-                      {redeemedToday === 1 ? "meal served" : "meals served"}
+                      {totalRedeemed === 1
+                        ? "meal voucher redeemed"
+                        : "meal vouchers redeemed"}
                     </span>
                   </div>
                 )}
@@ -271,13 +277,6 @@ export default function CafeteriaPage() {
               <div className="h-11 w-11 rounded-2xl bg-white/10 grid place-items-center shrink-0">
                 <Utensils className="h-5 w-5 text-accent" />
               </div>
-            </div>
-
-            <div className="mt-5 pt-4 border-t border-white/15 flex items-center justify-between text-sm">
-              <span className="text-secondary-foreground/70">
-                Total redeemed (recent)
-              </span>
-              <span className="font-serif text-2xl">{allRedemptions.length}</span>
             </div>
           </div>
         </section>

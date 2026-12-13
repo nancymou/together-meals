@@ -9,6 +9,7 @@ import NursePage from "@/pages/nurse";
 import CafeteriaPage from "@/pages/cafeteria";
 import CodesPage from "@/pages/codes";
 import CaregiverPage from "@/pages/caregiver";
+import DonorPhonePage from "@/pages/donor-phone";
 import NotFound from "@/pages/not-found";
 import { Route, Switch, useLocation, Router as WouterRouter } from "wouter";
 
@@ -25,6 +26,7 @@ function Router() {
         <Route path="/codes" component={CodesPage} />
         <Route path="/caregiver" component={CaregiverPage} />
         <Route path="/caregiver/:code" component={CaregiverPage} />
+        <Route path="/donor-phone" component={DonorPhonePage} />
         <Route component={NotFound} />
       </Switch>
     </RoutedErrorBoundary>

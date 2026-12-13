@@ -521,7 +521,9 @@ export default function NursePage() {
                         {available}
                       </span>
                       <span className="text-secondary-foreground/80 text-base">
-                        {available === 1 ? "meal ready" : "meals ready"}
+                        {available === 1
+                          ? "meal voucher available"
+                          : "meal vouchers available"}
                       </span>
                     </div>
                   )}
