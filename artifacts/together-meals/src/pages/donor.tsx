@@ -542,18 +542,17 @@ function Impact() {
   const { data, isLoading, isError, refetch } = useGetDonationSummary({ query: { queryKey: getGetDonationSummaryQueryKey() } });
   if (isError) return <ErrorRow onRetry={refetch} what="community totals" />;
   const items = data ? [
-    ["Meals funded", data.totalMealsFunded, "total"],
+    ["Total Meals funded", data.totalMealsFunded, "total"],
     ["To caregivers", data.caregiverMealsFunded, "caregiver"],
     ["Hospital pool", data.hospitalPoolMeals + data.noOneCaregiverMeals, "pool"],
-    ["Donations", data.totalDonations, "donations"],
     ["Meals ready to use", data.activeVouchersCount, "active"],
   ] as const : [];
   return (
-    <div className="grid grid-cols-2 sm:grid-cols-3 gap-px bg-secondary-foreground/15 rounded-2xl overflow-hidden">
+    <div className="grid grid-cols-2 gap-px bg-secondary-foreground/15 rounded-2xl overflow-hidden">
       {isLoading
-        ? Array.from({ length: 5 }).map((_, i) => <div key={i} className={cn("bg-secondary p-5", i === 0 && "col-span-2")}><Skeleton className="h-9 w-16 bg-secondary-foreground/15" /><Skeleton className="h-3 w-20 mt-2 bg-secondary-foreground/10" /></div>)
+        ? Array.from({ length: 4 }).map((_, i) => <div key={i} className="bg-secondary p-5"><Skeleton className="h-9 w-16 bg-secondary-foreground/15" /><Skeleton className="h-3 w-20 mt-2 bg-secondary-foreground/10" /></div>)
         : items.map(([label, n, id], i) => (
-            <div key={id} className={cn("bg-secondary p-5 rise", i === 0 && "bg-primary col-span-2")} style={{ animationDelay: `${i * 60}ms` }}>
+            <div key={id} className={cn("bg-secondary p-5 rise", i === 0 && "bg-primary")} style={{ animationDelay: `${i * 60}ms` }}>
               <p className="font-serif text-4xl" data-testid={`stat-${id}`}>{n.toLocaleString()}</p>
               <p className="text-sm opacity-75 mt-1">{label}</p>
             </div>

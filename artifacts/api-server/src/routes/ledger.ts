@@ -22,8 +22,7 @@ router.get("/vouchers/ledger", async (_req, res): Promise<void> => {
     .select()
     .from(mealVouchersTable)
     .where(inArray(mealVouchersTable.recipientType, DONOR_VOUCHER_TYPES))
-    .orderBy(desc(mealVouchersTable.createdAt), desc(mealVouchersTable.id))
-    .limit(100);
+    .orderBy(desc(mealVouchersTable.createdAt), desc(mealVouchersTable.id));
 
   if (vouchers.length === 0) {
     res.json(ListVoucherLedgerResponse.parse([]));

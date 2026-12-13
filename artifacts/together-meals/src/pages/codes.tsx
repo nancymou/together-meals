@@ -84,7 +84,11 @@ export default function CodesPage() {
   const [confirmDeleteId, setConfirmDeleteId] = useState<number | null>(null);
   const { data, isLoading, isFetching, isError, refetch } =
     useListVoucherLedger({
-      query: { queryKey: getListVoucherLedgerQueryKey() },
+      query: {
+        queryKey: getListVoucherLedgerQueryKey(),
+        refetchInterval: 4000,
+        refetchOnWindowFocus: true,
+      },
     });
   const deleteVoucherMutation = useDeleteVoucher();
 
@@ -272,7 +276,8 @@ export default function CodesPage() {
                 >
                   <thead>
                     <tr className="border-b border-border bg-muted/40 text-xs uppercase tracking-[0.14em] text-muted-foreground">
-                      <th className="py-3.5 px-5 font-semibold">Donor code</th>
+                      <th className="py-3.5 pl-5 pr-2 font-semibold w-12">#</th>
+                      <th className="py-3.5 px-4 font-semibold">Donor code</th>
                       <th className="py-3.5 px-4 font-semibold">Destination</th>
                       <th className="py-3.5 px-4 font-semibold">Meals</th>
                       <th className="py-3.5 px-4 font-semibold">
@@ -285,7 +290,7 @@ export default function CodesPage() {
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-border text-sm">
-                    {filtered.map((item) => {
+                    {filtered.map((item, idx) => {
                       const pool = isPoolVoucher(item);
                       return (
                         <tr
@@ -293,7 +298,10 @@ export default function CodesPage() {
                           className="hover:bg-muted/20 transition"
                           data-testid={`ledger-row-${item.code}`}
                         >
-                          <td className="py-4 px-5 align-top">
+                          <td className="py-4 pl-5 pr-2 align-top font-mono text-xs font-semibold tabular-nums text-muted-foreground">
+                            {idx + 1}
+                          </td>
+                          <td className="py-4 px-4 align-top">
                             <div className="space-y-1">
                               <CopyCodePill code={item.code} />
                               <p className="text-xs text-muted-foreground">
@@ -376,9 +384,9 @@ export default function CodesPage() {
 
                           <td className="py-4 px-4 align-top whitespace-nowrap">
                             {item.status === "redeemed" ? (
-                              <div className="space-y-0.5">
-                                <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-600/15 text-emerald-800 px-2.5 py-1 text-xs font-semibold">
-                                  <Utensils className="h-3 w-3" />
+                              <div className="space-y-1">
+                                <span className="inline-flex items-center gap-1 rounded-full border border-emerald-600/30 bg-emerald-600/12 px-2.5 py-1 text-xs font-semibold text-emerald-700">
+                                  <Check className="h-3.5 w-3.5" strokeWidth={2.5} />
                                   Redeemed
                                 </span>
                                 {item.lastRedeemedAt && (

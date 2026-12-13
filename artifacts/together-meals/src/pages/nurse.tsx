@@ -404,7 +404,10 @@ function RecentDistributions() {
                   : "hospital pool"}
               </p>
               <p className="text-xs text-muted-foreground">
-                {formatDistanceToNow(new Date(item.createdAt), { addSuffix: true })}
+                {formatDistanceToNow(
+                  new Date(item.redeemed && item.redeemedAt ? item.redeemedAt : item.createdAt),
+                  { addSuffix: true },
+                )}
               </p>
             </div>
           </div>
@@ -415,17 +418,10 @@ function RecentDistributions() {
                 data-testid={`badge-redeemed-${item.issuedCode}`}
               >
                 <Check className="h-3.5 w-3.5" strokeWidth={2.5} />
-                Redeemed
+                Fully redeemed
               </span>
             )}
-            <span
-              className={cn(
-                "font-mono text-sm font-semibold rounded-full border px-3.5 py-1 tracking-wider",
-                item.redeemed
-                  ? "border-border/70 bg-muted/60 text-muted-foreground line-through"
-                  : "border-border bg-card text-foreground",
-              )}
-            >
+            <span className="font-mono text-sm font-semibold rounded-full border border-border bg-card px-3.5 py-1 tracking-wider">
               {item.issuedCode}
             </span>
           </div>

@@ -104,17 +104,18 @@ function RecentRedemptionsList() {
           className="py-4 flex flex-wrap items-center justify-between gap-3"
         >
           <div className="flex items-center gap-3">
-            <span className="h-9 w-9 rounded-full bg-secondary/10 text-secondary grid place-items-center shrink-0">
-              <Check className="h-4 w-4" strokeWidth={2.5} />
-            </span>
             <div>
               <p className="text-sm font-medium">
-                {RECIPIENT_LABELS[item.recipientType]} ·{" "}
-                <span className="text-muted-foreground font-normal">
-                  {item.remainingAfter === 0
-                    ? "fully redeemed"
-                    : `${item.remainingAfter} ${item.remainingAfter === 1 ? "meal" : "meals"} left`}
-                </span>
+                {RECIPIENT_LABELS[item.recipientType]}
+                {item.remainingAfter > 0 && (
+                  <>
+                    {" · "}
+                    <span className="text-muted-foreground font-normal">
+                      {item.remainingAfter}{" "}
+                      {item.remainingAfter === 1 ? "meal" : "meals"} left
+                    </span>
+                  </>
+                )}
               </p>
               <p className="text-xs text-muted-foreground">
                 {formatDistanceToNow(new Date(item.redeemedAt), {
@@ -123,9 +124,15 @@ function RecentRedemptionsList() {
               </p>
             </div>
           </div>
-          <span className="font-mono text-sm font-semibold rounded-full border border-border bg-card px-3.5 py-1 tracking-wider">
-            {item.code}
-          </span>
+          <div className="flex items-center gap-2">
+            <span className="inline-flex items-center gap-1 rounded-full border border-emerald-600/30 bg-emerald-600/12 px-2.5 py-1 text-xs font-semibold text-emerald-700">
+              <Check className="h-3.5 w-3.5" strokeWidth={2.5} />
+              {item.remainingAfter === 0 ? "Fully redeemed" : "Redeemed"}
+            </span>
+            <span className="font-mono text-sm font-semibold rounded-full border border-border bg-card px-3.5 py-1 tracking-wider">
+              {item.code}
+            </span>
+          </div>
         </motion.li>
       ))}
     </ul>
