@@ -569,6 +569,7 @@ components:
         - issuedCode
         - reason
         - sourcePoolType
+        - redeemed
         - createdAt
       properties:
         id:
@@ -583,6 +584,12 @@ components:
           enum:
             - hospital_pool
             - no_one_pool
+        redeemed:
+          type: boolean
+          description: Whether this code has been redeemed at the cafeteria
+        redeemedAt:
+          type: ["string", "null"]
+          format: date-time
         createdAt:
           type: string
           format: date-time

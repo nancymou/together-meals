@@ -170,6 +170,8 @@ export const ListNurseDistributionsResponseItem = zod.object({
   "issuedCode": zod.string().describe('Generated FTN-XXXXX code for the caregiver meal'),
   "reason": zod.enum(['Homeless', 'ICU', 'NICU']),
   "sourcePoolType": zod.enum(['hospital_pool', 'no_one_pool']),
+  "redeemed": zod.boolean().describe('Whether this code has been redeemed at the cafeteria'),
+  "redeemedAt": zod.coerce.date().nullish(),
   "createdAt": zod.coerce.date()
 })
 export const ListNurseDistributionsResponse = zod.array(ListNurseDistributionsResponseItem)
@@ -194,6 +196,8 @@ export const GiveNurseMealResponse = zod.object({
   "issuedCode": zod.string().describe('Generated FTN-XXXXX code for the caregiver meal'),
   "reason": zod.enum(['Homeless', 'ICU', 'NICU']),
   "sourcePoolType": zod.enum(['hospital_pool', 'no_one_pool']),
+  "redeemed": zod.boolean().describe('Whether this code has been redeemed at the cafeteria'),
+  "redeemedAt": zod.coerce.date().nullish(),
   "createdAt": zod.coerce.date()
 })
 

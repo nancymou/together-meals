@@ -188,6 +188,10 @@ export interface NurseDistribution {
   issuedCode: string;
   reason: NurseMealReason;
   sourcePoolType: NurseDistributionSourcePoolType;
+  /** Whether this code has been redeemed at the cafeteria */
+  redeemed: boolean;
+  /** @nullable */
+  redeemedAt?: string | null;
   createdAt: string;
 }
 

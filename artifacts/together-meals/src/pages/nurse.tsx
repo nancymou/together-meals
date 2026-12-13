@@ -336,7 +336,11 @@ function IssuedMealTicket({
 
 function RecentDistributions() {
   const { data, isLoading, isError, refetch } = useListNurseDistributions({
-    query: { queryKey: getListNurseDistributionsQueryKey() },
+    query: {
+      queryKey: getListNurseDistributionsQueryKey(),
+      refetchInterval: 4000,
+      refetchOnWindowFocus: true,
+    },
   });
 
   if (isLoading) {
@@ -404,9 +408,27 @@ function RecentDistributions() {
               </p>
             </div>
           </div>
-          <span className="font-mono text-sm font-semibold rounded-full border border-border bg-card px-3.5 py-1 tracking-wider">
-            {item.issuedCode}
-          </span>
+          <div className="flex items-center gap-2">
+            {item.redeemed && (
+              <span
+                className="inline-flex items-center gap-1 rounded-full border border-emerald-600/30 bg-emerald-600/12 px-2.5 py-1 text-xs font-semibold text-emerald-700"
+                data-testid={`badge-redeemed-${item.issuedCode}`}
+              >
+                <Check className="h-3.5 w-3.5" strokeWidth={2.5} />
+                Redeemed
+              </span>
+            )}
+            <span
+              className={cn(
+                "font-mono text-sm font-semibold rounded-full border px-3.5 py-1 tracking-wider",
+                item.redeemed
+                  ? "border-border/70 bg-muted/60 text-muted-foreground line-through"
+                  : "border-border bg-card text-foreground",
+              )}
+            >
+              {item.issuedCode}
+            </span>
+          </div>
         </motion.li>
       ))}
     </ul>

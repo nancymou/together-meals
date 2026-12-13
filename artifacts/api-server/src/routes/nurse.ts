@@ -1,6 +1,11 @@
 import { Router, type IRouter } from "express";
 import { and, asc, desc, gt, inArray, notInArray } from "drizzle-orm";
-import { db, mealVouchersTable, nurseDistributionsTable } from "@workspace/db";
+import {
+  cafeteriaRedemptionsTable,
+  db,
+  mealVouchersTable,
+  nurseDistributionsTable,
+} from "@workspace/db";
 import {
   GetNursePoolResponse,
   GiveNurseMealBody,
@@ -88,7 +93,48 @@ router.get("/nurse/distributions", async (_req, res): Promise<void> => {
     .orderBy(desc(nurseDistributionsTable.createdAt))
     .limit(25);
 
-  res.json(ListNurseDistributionsResponse.parse(rows));
+  if (rows.length === 0) {
+    res.json(ListNurseDistributionsResponse.parse([]));
+    return;
+  }
+
+  const codes = rows.map((r) => r.issuedCode);
+  const voucherIds = rows.map((r) => r.sourceVoucherId);
+
+  const [redemptions, vouchers] = await Promise.all([
+    db
+      .select()
+      .from(cafeteriaRedemptionsTable)
+      .where(inArray(cafeteriaRedemptionsTable.code, codes)),
+    db
+      .select()
+      .from(mealVouchersTable)
+      .where(inArray(mealVouchersTable.id, voucherIds)),
+  ]);
+
+  const redemptionByCode = new Map<string, (typeof redemptions)[number]>();
+  for (const r of redemptions) {
+    if (!redemptionByCode.has(r.code)) {
+      redemptionByCode.set(r.code, r);
+    }
+  }
+  const voucherById = new Map(vouchers.map((v) => [v.id, v]));
+
+  const payload = rows.map((row) => {
+    const redemption = redemptionByCode.get(row.issuedCode);
+    const voucher = voucherById.get(row.sourceVoucherId);
+    const redeemed =
+      Boolean(redemption) ||
+      voucher?.status === "redeemed" ||
+      (voucher !== undefined && voucher.remainingMeals <= 0);
+    return {
+      ...row,
+      redeemed,
+      redeemedAt: redemption?.redeemedAt ?? null,
+    };
+  });
+
+  res.json(ListNurseDistributionsResponse.parse(payload));
 });
 
 router.post("/nurse/give-meal", async (req, res): Promise<void> => {
@@ -166,7 +212,13 @@ router.post("/nurse/give-meal", async (req, res): Promise<void> => {
     "Nurse issued meal from hospital pool using original FTN code",
   );
 
-  res.status(201).json(GiveNurseMealResponse.parse(distribution));
+  res.status(201).json(
+    GiveNurseMealResponse.parse({
+      ...distribution,
+      redeemed: false,
+      redeemedAt: null,
+    }),
+  );
 });
 
 export default router;
