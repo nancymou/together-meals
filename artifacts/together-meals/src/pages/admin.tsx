@@ -1,0 +1,127 @@
+import { Link } from "wouter";
+import { ArrowRight, HeartHandshake, ShieldCheck, Utensils } from "lucide-react";
+import {
+  getGetNursePoolQueryKey,
+  getListCafeteriaRedemptionsQueryKey,
+  useGetNursePool,
+  useListCafeteriaRedemptions,
+} from "@workspace/api-client-react";
+import { SiteHeader } from "@/components/site-header";
+import { Skeleton } from "@/components/ui/skeleton";
+
+export default function AdminPage() {
+  const pool = useGetNursePool({
+    query: { queryKey: getGetNursePoolQueryKey() },
+  });
+  const redemptions = useListCafeteriaRedemptions({
+    query: { queryKey: getListCafeteriaRedemptionsQueryKey() },
+  });
+
+  const startOfToday = new Date();
+  startOfToday.setHours(0, 0, 0, 0);
+  const redeemedToday = (redemptions.data ?? []).filter(
+    (r) => new Date(r.redeemedAt) >= startOfToday,
+  ).length;
+
+  const availablePool = pool.data?.availableMeals ?? 0;
+
+  return (
+    <div className="min-h-[100dvh] lamp">
+      <SiteHeader />
+
+      <main className="max-w-5xl mx-auto px-5 sm:px-8 pt-12 pb-20 space-y-10">
+        <div className="space-y-3 max-w-2xl">
+          <p className="inline-flex items-center gap-1.5 text-primary font-semibold uppercase tracking-[0.2em] text-xs">
+            <ShieldCheck className="h-3.5 w-3.5" />
+            Admin screen
+          </p>
+          <h1 className="font-serif text-4xl sm:text-5xl leading-[0.98] tracking-tight">
+            Hospital staff{" "}
+            <span className="italic text-primary">screens.</span>
+          </h1>
+          <p className="text-muted-foreground text-base">
+            Open the Nurse screen to hand out meals from the hospital pool, or
+            the Cafeteria screen to validate and redeem meal codes at the
+            register.
+          </p>
+        </div>
+
+        <section className="grid md:grid-cols-2 gap-6">
+          <Link
+            href="/nurse"
+            data-testid="card-admin-nurse-screen"
+            className="group rounded-[28px] bg-card border-2 border-card-border hover:border-primary p-7 sm:p-8 shadow-[0_24px_60px_-36px_hsl(340_35%_16%/.35)] transition flex flex-col justify-between gap-8"
+          >
+            <div className="space-y-5">
+              <div className="flex items-center justify-between gap-3">
+                <div className="h-12 w-12 rounded-2xl bg-primary/12 text-primary grid place-items-center">
+                  <HeartHandshake className="h-6 w-6" />
+                </div>
+                {pool.isLoading ? (
+                  <Skeleton className="h-7 w-28 rounded-full" />
+                ) : (
+                  <span className="rounded-full bg-secondary text-secondary-foreground px-3.5 py-1 text-xs font-semibold">
+                    {availablePool} {availablePool === 1 ? "meal" : "meals"} in
+                    pool
+                  </span>
+                )}
+              </div>
+
+              <div className="space-y-2">
+                <h2 className="font-serif text-3xl tracking-tight group-hover:text-primary transition">
+                  Nurse screen
+                </h2>
+                <p className="text-muted-foreground text-sm leading-relaxed">
+                  Sign in with the nurse station PIN to issue warm meals from
+                  the hospital pool for caregivers in the ICU, NICU, or facing
+                  the night alone.
+                </p>
+              </div>
+            </div>
+
+            <div className="inline-flex items-center gap-2 text-sm font-semibold text-primary">
+              Open Nurse screen
+              <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
+            </div>
+          </Link>
+
+          <Link
+            href="/cafeteria"
+            data-testid="card-admin-cafeteria-screen"
+            className="group rounded-[28px] bg-card border-2 border-card-border hover:border-primary p-7 sm:p-8 shadow-[0_24px_60px_-36px_hsl(340_35%_16%/.35)] transition flex flex-col justify-between gap-8"
+          >
+            <div className="space-y-5">
+              <div className="flex items-center justify-between gap-3">
+                <div className="h-12 w-12 rounded-2xl bg-accent/55 text-accent-foreground grid place-items-center">
+                  <Utensils className="h-6 w-6" />
+                </div>
+                {redemptions.isLoading ? (
+                  <Skeleton className="h-7 w-28 rounded-full" />
+                ) : (
+                  <span className="rounded-full bg-muted text-foreground px-3.5 py-1 text-xs font-semibold">
+                    {redeemedToday} redeemed today
+                  </span>
+                )}
+              </div>
+
+              <div className="space-y-2">
+                <h2 className="font-serif text-3xl tracking-tight group-hover:text-primary transition">
+                  Cafeteria screen
+                </h2>
+                <p className="text-muted-foreground text-sm leading-relaxed">
+                  Enter a caregiver's FTN-XXXXX meal code at the register,
+                  verify remaining meals, and mark it redeemed in one tap.
+                </p>
+              </div>
+            </div>
+
+            <div className="inline-flex items-center gap-2 text-sm font-semibold text-primary">
+              Open Cafeteria screen
+              <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
+            </div>
+          </Link>
+        </section>
+      </main>
+    </div>
+  );
+}

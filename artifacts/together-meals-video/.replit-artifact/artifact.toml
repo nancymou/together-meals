@@ -1,0 +1,29 @@
+kind = "video"
+videoAspectRatio = "16:9"
+previewPath = "/together-meals-video/"
+title = "Together, meals for Caregiver — Video"
+description = "An animated looping video introducing Together, meals for Caregiver — showing how donors fund $8 warm hospital meals sent directly to a caregiver's phone with individual FTN meal codes or added to the hospital pool for nurses to share and cafeterias to redeem."
+version = "1.0.0"
+id = "artifacts/together-meals-video"
+router = "path"
+
+[[services]]
+name = "web"
+paths = [ "/together-meals-video/" ]
+localPort = 23599
+
+[services.development]
+run = "pnpm --filter @workspace/together-meals-video run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/together-meals-video", "run", "build" ]
+serve = "static"
+publicDir = "artifacts/together-meals-video/dist/public"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "23599"
+BASE_PATH = "/together-meals-video/"

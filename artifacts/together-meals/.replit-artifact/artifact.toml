@@ -1,0 +1,28 @@
+kind = "web"
+previewPath = "/"
+title = "Together, meals for Caregiver"
+description = "A meal-gifting web platform for hospital caregivers. Donors can send meals directly to a caregiver by phone number or contribute to the hospital pool, add an extra meal for a caregiver who has no one, complete a simulated payment, and generate redeemable FTN-XXXXX meal codes."
+version = "1.0.0"
+id = "artifacts/together-meals"
+router = "path"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 23538
+
+[services.development]
+run = "pnpm --filter @workspace/together-meals run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/together-meals", "run", "build" ]
+serve = "static"
+publicDir = "artifacts/together-meals/dist/public"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "23538"
+BASE_PATH = "/"

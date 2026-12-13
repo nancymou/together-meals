@@ -1,0 +1,764 @@
+openapi: 3.1.0
+info:
+  # Do not change the title, if the title changes, the import paths will be broken
+  title: Api
+  version: 0.1.0
+  description: Together, meals for Caregiver API specification
+servers:
+  - url: /api
+    description: Base API path
+tags:
+  - name: health
+    description: Health operations
+  - name: donations
+    description: Meal donation and FTN code generation operations
+  - name: nurse
+    description: Nurse PIN login, hospital pool status, and meal distribution operations
+  - name: cafeteria
+    description: Cafeteria FTN-XXXXX code validation and meal redemption operations
+  - name: ledger
+    description: End-to-end voucher lifecycle tracking across Donor, Nurse, and Cafeteria
+  - name: caregiver
+    description: Caregiver SMS meal pass lookup by phone number or FTN code
+  - name: hospitals
+    description: Participating hospitals in the Together Meals network
+paths:
+  /hospitals:
+    get:
+      operationId: listHospitals
+      tags: [hospitals]
+      summary: List participating hospitals
+      description: Returns active hospitals participating in the Together Meals system
+      responses:
+        "200":
+          description: List of participating hospitals
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Hospital"
+  /healthz:
+    get:
+      operationId: healthCheck
+      tags: [health]
+      summary: Health check
+      description: Returns server health status
+      responses:
+        "200":
+          description: Healthy
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HealthStatus"
+  /donations:
+    get:
+      operationId: listDonations
+      tags: [donations]
+      summary: List recent meal donations
+      description: Returns recent meal donations along with their generated FTN-XXXXX codes
+      responses:
+        "200":
+          description: List of donations
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Donation"
+    post:
+      operationId: createDonation
+      tags: [donations]
+      summary: Create a meal donation and generate FTN-XXXXX codes
+      description: Processes a simulated donor payment and generates redeemable FTN-XXXXX meal codes
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DonationInput"
+      responses:
+        "201":
+          description: Donation created with generated FTN-XXXXX codes
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Donation"
+        "400":
+          description: Invalid donation request
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /donations/summary:
+    get:
+      operationId: getDonationSummary
+      tags: [donations]
+      summary: Get community meal impact summary
+      description: Returns aggregate totals of meals funded for caregivers, the hospital pool, and caregivers who have no one
+      responses:
+        "200":
+          description: Aggregate donation summary
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DonationSummary"
+  /nurse/login:
+    post:
+      operationId: nurseLogin
+      tags: [nurse]
+      summary: Verify nurse staff PIN
+      description: Validates the hospital nurse PIN to unlock meal distribution
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/NursePinInput"
+      responses:
+        "200":
+          description: PIN verified
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/NurseAuthStatus"
+        "401":
+          description: Invalid PIN
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /nurse/pool:
+    get:
+      operationId: getNursePool
+      tags: [nurse]
+      summary: Get available hospital meal pool counts
+      description: Returns remaining meals in the hospital pool and distribution totals
+      responses:
+        "200":
+          description: Pool status
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/NursePoolStatus"
+  /nurse/distributions:
+    get:
+      operationId: listNurseDistributions
+      tags: [nurse]
+      summary: List recent nurse meal distributions
+      description: Returns meals recently given out from the hospital pool with their FTN-XXXXX codes and reasons
+      responses:
+        "200":
+          description: List of nurse meal distributions
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/NurseDistribution"
+  /nurse/give-meal:
+    post:
+      operationId: giveNurseMeal
+      tags: [nurse]
+      summary: Give one meal from the hospital pool
+      description: Draws 1 meal from the hospital pool for a given reason (Homeless, ICU, or NICU) and issues an FTN-XXXXX code
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/GiveMealInput"
+      responses:
+        "201":
+          description: Meal issued with generated FTN-XXXXX code
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/NurseDistribution"
+        "400":
+          description: Invalid request or pool empty
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "401":
+          description: Invalid nurse PIN
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /cafeteria/vouchers/{code}:
+    get:
+      operationId: validateCafeteriaCode
+      tags: [cafeteria]
+      summary: Validate an FTN-XXXXX meal code
+      description: Looks up a meal voucher code and returns its status, remaining meals, and donor message or nurse reason
+      parameters:
+        - name: code
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Voucher lookup details
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CafeteriaVoucherLookup"
+        "404":
+          description: Code not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /cafeteria/vouchers/{code}/redeem:
+    post:
+      operationId: redeemCafeteriaCode
+      tags: [cafeteria]
+      summary: Mark a meal code redeemed at the cafeteria
+      description: Redeems 1 meal from a valid active FTN-XXXXX code and records the cafeteria redemption
+      parameters:
+        - name: code
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Meal redeemed
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CafeteriaRedemptionResult"
+        "400":
+          description: Code already redeemed or no meals remaining
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "404":
+          description: Code not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /cafeteria/redemptions:
+    get:
+      operationId: listCafeteriaRedemptions
+      tags: [cafeteria]
+      summary: List recent cafeteria meal redemptions
+      description: Returns recent FTN-XXXXX meal codes redeemed at the cafeteria
+      responses:
+        "200":
+          description: List of redemptions
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/CafeteriaRedemption"
+  /vouchers/ledger:
+    get:
+      operationId: listVoucherLedger
+      tags: [ledger]
+      summary: List every meal voucher code with full Donor, Nurse, and Cafeteria status
+      description: Returns every FTN-XXXXX code created by donors alongside its hospital pool / nurse issuance code and cafeteria redemption status
+      responses:
+        "200":
+          description: Full voucher ledger
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/VoucherLedgerItem"
+  /vouchers/{id}:
+    delete:
+      operationId: deleteVoucher
+      tags: [ledger]
+      summary: Delete a meal voucher by ID
+      description: Deletes a meal voucher (and its linked nurse distributions/redemptions, plus parent donation if no vouchers remain)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Voucher deleted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/VoucherDeletionResult"
+        "404":
+          description: Voucher not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /caregiver/meals:
+    get:
+      operationId: listCaregiverMeals
+      tags: [caregiver]
+      summary: Look up caregiver meal passes by phone number or FTN code
+      description: Returns caregiver meal vouchers with the donor's personal message and redemption status for the phone SMS receiver screen
+      parameters:
+        - name: phone
+          in: query
+          required: false
+          schema:
+            type: string
+        - name: code
+          in: query
+          required: false
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Matching caregiver meal passes
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/CaregiverMealPass"
+components:
+  schemas:
+    HealthStatus:
+      type: object
+      properties:
+        status:
+          type: string
+      required:
+        - status
+    Hospital:
+      type: object
+      required:
+        - id
+        - name
+        - city
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        city:
+          type: string
+    ErrorResponse:
+      type: object
+      properties:
+        error:
+          type: string
+      required:
+        - error
+    DonationMode:
+      type: string
+      enum:
+        - send_to_caregiver
+        - hospital_pool
+    VoucherRecipientType:
+      type: string
+      enum:
+        - caregiver
+        - hospital_pool
+        - no_one_pool
+    VoucherStatus:
+      type: string
+      enum:
+        - active
+        - partially_redeemed
+        - redeemed
+    MealVoucher:
+      type: object
+      required:
+        - id
+        - donationId
+        - code
+        - recipientType
+        - mealsCount
+        - remainingMeals
+        - status
+        - createdAt
+      properties:
+        id:
+          type: integer
+        donationId:
+          type: integer
+        code:
+          type: string
+          description: Generated meal code formatted like FTN-XXXXX
+        recipientType:
+          $ref: "#/components/schemas/VoucherRecipientType"
+        caregiverPhone:
+          type: ["string", "null"]
+        mealsCount:
+          type: integer
+        remainingMeals:
+          type: integer
+        status:
+          $ref: "#/components/schemas/VoucherStatus"
+        createdAt:
+          type: string
+          format: date-time
+    DonationInput:
+      type: object
+      required:
+        - mode
+        - mealsCount
+        - addNoOneMeal
+      properties:
+        mode:
+          $ref: "#/components/schemas/DonationMode"
+        caregiverName:
+          type: ["string", "null"]
+          description: Optional name of the caregiver when mode is send_to_caregiver
+        caregiverPhone:
+          type: ["string", "null"]
+          description: Required when mode is send_to_caregiver
+        donorName:
+          type: ["string", "null"]
+          description: Optional name of the donor when mode is send_to_caregiver
+        donorPhone:
+          type: ["string", "null"]
+          description: Optional phone number of the donor when mode is send_to_caregiver
+        hospitalId:
+          type: ["integer", "null"]
+          description: Participating hospital ID when mode is hospital_pool
+        message:
+          type: ["string", "null"]
+          description: Optional personal message sent to the caregiver
+        mealsCount:
+          type: integer
+          minimum: 1
+          maximum: 100
+        addNoOneMeal:
+          type: boolean
+          description: When true, adds 1 extra meal for a caregiver who has no one
+    Donation:
+      type: object
+      required:
+        - id
+        - mode
+        - mealsCount
+        - addNoOneMeal
+        - totalMeals
+        - pricePerMealCents
+        - totalAmountCents
+        - paymentStatus
+        - vouchers
+        - createdAt
+      properties:
+        id:
+          type: integer
+        mode:
+          $ref: "#/components/schemas/DonationMode"
+        caregiverName:
+          type: ["string", "null"]
+        caregiverPhone:
+          type: ["string", "null"]
+        donorName:
+          type: ["string", "null"]
+        donorPhone:
+          type: ["string", "null"]
+        hospitalId:
+          type: ["integer", "null"]
+        hospitalName:
+          type: ["string", "null"]
+        message:
+          type: ["string", "null"]
+        mealsCount:
+          type: integer
+        addNoOneMeal:
+          type: boolean
+        totalMeals:
+          type: integer
+        pricePerMealCents:
+          type: integer
+        totalAmountCents:
+          type: integer
+        paymentStatus:
+          type: string
+        vouchers:
+          type: array
+          items:
+            $ref: "#/components/schemas/MealVoucher"
+        createdAt:
+          type: string
+          format: date-time
+    DonationSummary:
+      type: object
+      required:
+        - totalDonations
+        - totalMealsFunded
+        - caregiverMealsFunded
+        - hospitalPoolMeals
+        - noOneCaregiverMeals
+        - activeVouchersCount
+      properties:
+        totalDonations:
+          type: integer
+        totalMealsFunded:
+          type: integer
+        caregiverMealsFunded:
+          type: integer
+        hospitalPoolMeals:
+          type: integer
+        noOneCaregiverMeals:
+          type: integer
+        activeVouchersCount:
+          type: integer
+    NurseMealReason:
+      type: string
+      enum:
+        - Homeless
+        - ICU
+        - NICU
+    NursePinInput:
+      type: object
+      required:
+        - pin
+      properties:
+        pin:
+          type: string
+          minLength: 4
+          maxLength: 8
+    NurseAuthStatus:
+      type: object
+      required:
+        - authenticated
+      properties:
+        authenticated:
+          type: boolean
+    NursePoolStatus:
+      type: object
+      required:
+        - availableMeals
+        - generalPoolMeals
+        - noOnePoolMeals
+        - mealsGivenToday
+        - totalMealsGiven
+      properties:
+        availableMeals:
+          type: integer
+        generalPoolMeals:
+          type: integer
+        noOnePoolMeals:
+          type: integer
+        mealsGivenToday:
+          type: integer
+        totalMealsGiven:
+          type: integer
+    GiveMealInput:
+      type: object
+      required:
+        - pin
+        - reason
+      properties:
+        pin:
+          type: string
+          minLength: 4
+          maxLength: 8
+        reason:
+          $ref: "#/components/schemas/NurseMealReason"
+    NurseDistribution:
+      type: object
+      required:
+        - id
+        - issuedCode
+        - reason
+        - sourcePoolType
+        - createdAt
+      properties:
+        id:
+          type: integer
+        issuedCode:
+          type: string
+          description: Generated FTN-XXXXX code for the caregiver meal
+        reason:
+          $ref: "#/components/schemas/NurseMealReason"
+        sourcePoolType:
+          type: string
+          enum:
+            - hospital_pool
+            - no_one_pool
+        createdAt:
+          type: string
+          format: date-time
+    CafeteriaVoucherLookup:
+      type: object
+      required:
+        - id
+        - code
+        - recipientType
+        - mealsCount
+        - remainingMeals
+        - status
+        - validForRedemption
+        - createdAt
+      properties:
+        id:
+          type: integer
+        code:
+          type: string
+        recipientType:
+          type: string
+          enum:
+            - caregiver
+            - hospital_pool
+            - no_one_pool
+            - nurse_issued
+        caregiverPhone:
+          type: ["string", "null"]
+        message:
+          type: ["string", "null"]
+        nurseReason:
+          type: ["string", "null"]
+        mealsCount:
+          type: integer
+        remainingMeals:
+          type: integer
+        status:
+          $ref: "#/components/schemas/VoucherStatus"
+        validForRedemption:
+          type: boolean
+        createdAt:
+          type: string
+          format: date-time
+    CafeteriaRedemption:
+      type: object
+      required:
+        - id
+        - voucherId
+        - code
+        - recipientType
+        - mealsRedeemed
+        - remainingAfter
+        - redeemedAt
+      properties:
+        id:
+          type: integer
+        voucherId:
+          type: integer
+        code:
+          type: string
+        recipientType:
+          type: string
+          enum:
+            - caregiver
+            - hospital_pool
+            - no_one_pool
+            - nurse_issued
+        mealsRedeemed:
+          type: integer
+        remainingAfter:
+          type: integer
+        redeemedAt:
+          type: string
+          format: date-time
+    CafeteriaRedemptionResult:
+      type: object
+      required:
+        - redemption
+        - voucher
+      properties:
+        redemption:
+          $ref: "#/components/schemas/CafeteriaRedemption"
+        voucher:
+          $ref: "#/components/schemas/CafeteriaVoucherLookup"
+    VoucherLedgerItem:
+      type: object
+      required:
+        - id
+        - donationId
+        - code
+        - recipientType
+        - donationMode
+        - mealsCount
+        - remainingMeals
+        - status
+        - createdAt
+        - redemptionsCount
+      properties:
+        id:
+          type: integer
+        donationId:
+          type: integer
+        code:
+          type: string
+        recipientType:
+          type: string
+          enum:
+            - caregiver
+            - hospital_pool
+            - no_one_pool
+            - nurse_issued
+        donationMode:
+          $ref: "#/components/schemas/DonationMode"
+        caregiverPhone:
+          type: ["string", "null"]
+        message:
+          type: ["string", "null"]
+        mealsCount:
+          type: integer
+        remainingMeals:
+          type: integer
+        status:
+          $ref: "#/components/schemas/VoucherStatus"
+        nurseIssuedCode:
+          type: ["string", "null"]
+        nurseReason:
+          type: ["string", "null"]
+        nurseIssuedAt:
+          type: ["string", "null"]
+          format: date-time
+        codesMatch:
+          type: ["boolean", "null"]
+        redemptionsCount:
+          type: integer
+        lastRedeemedAt:
+          type: ["string", "null"]
+          format: date-time
+        createdAt:
+          type: string
+          format: date-time
+    VoucherDeletionResult:
+      type: object
+      required:
+        - deleted
+        - id
+      properties:
+        deleted:
+          type: boolean
+        id:
+          type: integer
+    CaregiverMealPass:
+      type: object
+      required:
+        - id
+        - code
+        - mealsCount
+        - remainingMeals
+        - status
+        - createdAt
+      properties:
+        id:
+          type: integer
+        code:
+          type: string
+        caregiverPhone:
+          type: ["string", "null"]
+        message:
+          type: ["string", "null"]
+        nurseReason:
+          type: ["string", "null"]
+        mealsCount:
+          type: integer
+        remainingMeals:
+          type: integer
+        status:
+          $ref: "#/components/schemas/VoucherStatus"
+        createdAt:
+          type: string
+          format: date-time
