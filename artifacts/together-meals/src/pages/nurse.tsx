@@ -29,7 +29,6 @@ import {
   useNurseLogin,
 } from "@workspace/api-client-react";
 import type { NurseDistribution, NurseMealReason } from "@workspace/api-client-react";
-import { AdminSubnav } from "@/components/admin-subnav";
 import { SiteHeader } from "@/components/site-header";
 import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/utils";
@@ -467,8 +466,7 @@ export default function NursePage() {
 
   return (
     <div className="min-h-[100dvh] lamp">
-      <SiteHeader />
-      <AdminSubnav active="nurse" />
+      <SiteHeader hideNav />
 
       <main className="max-w-6xl mx-auto px-5 sm:px-8 pt-10 pb-20 grid lg:grid-cols-[1fr_1.05fr] gap-12 lg:gap-16 items-start">
         <section className="rise lg:sticky lg:top-10 space-y-6">

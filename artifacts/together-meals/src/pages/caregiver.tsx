@@ -438,7 +438,7 @@ export default function CaregiverPage() {
 
   return (
     <div className="min-h-[100dvh] lamp">
-      <SiteHeader />
+      <SiteHeader hideNav />
 
       <main className="max-w-3xl mx-auto px-5 sm:px-8 pt-10 pb-20 space-y-7">
         <div className="text-center space-y-2">
